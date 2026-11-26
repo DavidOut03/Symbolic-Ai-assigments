@@ -1,0 +1,5 @@
+### Prolog / SWI-Prolog ###
+*.qlf
+
+### Mac OS ###
+.DS_Store

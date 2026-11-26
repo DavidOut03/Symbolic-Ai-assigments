@@ -14,6 +14,7 @@ import numpy as np
 from numpy._typing import NDArray
 
 from world import World
+import time
 
 
 class Dynamic_Programming:
@@ -34,15 +35,23 @@ class Dynamic_Programming:
         return max(abs(new_state_value - old_state_value), last_improvement)
 
     @staticmethod
-    def run_improvement_loop(f: Callable[[float], float], theta: float = 0.001):
-        """
-        Runs a improvement loop until the improvement out of function f is below the theta
-        """
+    def run_improvement_loop(f: Callable[[float], float], theta: float = 0.001, name: str = "Value iteration"):
+        """Runs f until its improvement (max change) drops to theta or below."""
 
-        improvement = float('inf')
-        while(improvement > theta):
+        improvement, iteration = float('inf'), 0
+        loop_start = time.perf_counter()
+
+        while improvement > theta:
+            t0 = time.perf_counter()
+
             improvement = f(0)
-            print(f"Value iteration improvement (Remaining optimization error) by {improvement}")
+            iteration += 1
+
+            print(f"[{name}] iter {iteration:4d} | Δ = {improvement:.6f} | "
+                  f"{time.perf_counter() - t0:.3f}s (total {time.perf_counter() - loop_start:.2f}s)")
+
+        total = time.perf_counter() - loop_start
+        print(f"[{name}] converged after {iteration} iterations in {total:.2f}s ")
 
 
 
@@ -76,7 +85,7 @@ class Dynamic_Programming:
             return improvement
 
 
-        self.run_improvement_loop(improvement_loop, theta)
+        self.run_improvement_loop(improvement_loop, theta, "Value iteration")
         self.V_s = V_s
 
     @staticmethod
@@ -121,7 +130,7 @@ class Dynamic_Programming:
 
             return improvement
 
-        self.run_improvement_loop(improvement_loop, theta)
+        self.run_improvement_loop(improvement_loop, theta, "Q-value iteration")
         self.Q_sa = Q_sa
 
 
@@ -177,7 +186,7 @@ def get_greedy_index(action_values):
     return np.where(action_values == np.max(action_values))
 
 if __name__ == '__main__':
-    env = World('prison.txt')
+    env = World('prison_58.txt')
     DP = Dynamic_Programming()
 
     # Run value iteration
